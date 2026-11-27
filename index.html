@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El Consejero Oscuro</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d0b0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Consejero">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,500;0,700;1,500&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: grave, clínico, nocturno; habla poco y corta hondo
+   IDEA: el expediente de un consultorio a medianoche sobre un tablero de ajedrez
+   PICTURE: el caballo rojo que derriba al rey; después, la sesión misma
+   COLOUR and TYPE: tinta casi negra, hueso, rojo sangre como único acento; Cormorant + Inter Tight
+   LAYOUT: una columna; pestañas arriba (abajo en el teléfono) */
+:root{color-scheme:light dark;--bg:light-dark(#efe9df,#0d0b0e);--ink:light-dark(#17131a,#e8e1d5);--soft:light-dark(#5d5560,#9d95a0);--card:light-dark(#e5ddd0,#17141a);--line:light-dark(#cfc5b6,#2a2530);--red:light-dark(#a3122b,#d2223f);--me:light-dark(#17131a,#e8e1d5);--meink:light-dark(#efe9df,#0d0b0e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cormorant,Georgia,serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,6vw,48px)}h2{font-size:clamp(28px,4.5vw,38px)}h3{font-size:22px}
+.wrap{max-width:820px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:22px 0 10px;display:flex;gap:16px;align-items:center}
+header svg{width:54px;height:54px;flex:none}
+header>div{flex:1}
+header p{margin:2px 0 0;color:var(--soft);font-size:14px}
+.hb{display:flex;flex-direction:column;gap:6px}
+.mini{background:none;border:1px solid var(--line);color:var(--ink);border-radius:99px;padding:6px 12px;font:500 13px "Inter Tight",sans-serif;min-height:36px;cursor:pointer;white-space:nowrap}
+.mini.red{background:var(--red);border-color:var(--red);color:#fff}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;padding:12px 14px;min-height:44px;color:var(--soft);text-decoration:none;font-weight:500;font-size:15px;border-bottom:2px solid transparent}
+nav a.on{color:var(--ink);border-color:var(--red)}
+a:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+section{display:none;padding:22px 0 120px}section.on{display:block}
+.lead{color:var(--soft);max-width:62ch;margin:10px 0 18px}
+#log{display:flex;flex-direction:column;gap:14px;min-height:46vh;padding:6px 0 18px}
+.m{max-width:88%;padding:12px 16px;border-radius:4px 16px 16px 16px;background:var(--card);border:1px solid var(--line);white-space:pre-wrap}
+.m.me{align-self:flex-end;background:var(--me);color:var(--meink);border:0;border-radius:16px 4px 16px 16px}
+.m.c{font-family:Cormorant,Georgia,serif;font-size:20px;line-height:1.4}
+.m.c::before{content:"El Consejero";display:block;font:600 12px "Inter Tight",sans-serif;color:var(--red);margin-bottom:4px}
+.m.wait{color:var(--soft);font-style:italic}
+.chip{border:1px solid var(--line);background:none;color:var(--ink);padding:8px 14px;border-radius:99px;font:inherit;font-size:14px;min-height:40px;cursor:pointer}
+.chip:hover{border-color:var(--red)}
+form.ask{position:sticky;bottom:0;background:var(--bg);padding:10px 0 14px;display:flex;gap:8px;align-items:flex-end;border-top:1px solid var(--line)}
+textarea{flex:1;resize:none;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;max-height:160px}
+.btn{background:var(--red);color:#fff;border:0;border-radius:12px;font:600 15px "Inter Tight",sans-serif;padding:0 18px;min-height:48px;cursor:pointer}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.note{font-size:13px;color:var(--soft);margin:8px 0 0}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3{margin-bottom:6px}
+.card .src{font-size:13px;color:var(--red);font-weight:600;margin-bottom:8px}
+.card p{margin:6px 0}.card b{font-weight:600}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+dl{margin:0}dt{font-size:13px;font-weight:600;color:var(--red);margin-top:12px}dd{margin:2px 0 0}
+.q{font-family:Cormorant,Georgia,serif;font-size:26px;line-height:1.2;margin:8px 0 16px}
+.opts{display:grid;gap:10px}
+.opt{text-align:start;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:14px 16px;font:inherit;min-height:52px;cursor:pointer}
+.opt:hover{border-color:var(--red)}
+.bar{height:4px;background:var(--line);border-radius:4px;margin:6px 0 4px}.bar i{display:block;height:100%;background:var(--red);border-radius:4px;transition:width .3s}
+.res .meter{display:grid;grid-template-columns:7em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.res .meter span:last-child{text-align:right}
+.truth{font-family:Cormorant,Georgia,serif;font-size:clamp(30px,6vw,46px);line-height:1.15;margin:20px 0;text-wrap:balance}
+.truth::before{content:"";display:block;width:40px;height:2px;background:var(--red);margin-bottom:18px}
+footer{border-top:1px solid var(--line);padding:18px 0 90px;text-align:center;color:var(--soft);font-size:13px}
+@media(max-width:600px){nav{position:fixed;top:auto;bottom:0;left:0;right:0;border-top:1px solid var(--line);border-bottom:0}nav a{border-bottom:0;border-top:2px solid transparent;padding:10px 12px}nav a.on{border-color:var(--red)}form.ask{bottom:52px}section{padding-bottom:150px}.m{max-width:94%}}
+
+/* ---- intro 7 s (no se puede saltar) ---- */
+#intro{position:fixed;inset:0;z-index:60;background:#0d0b0e;color:#e8e1d5;display:grid;place-items:center;text-align:center;padding:24px;animation:iOut .8s ease-in 6.2s forwards}
+#intro::after{content:"";position:absolute;inset:0;background:#d2223f;opacity:0;pointer-events:none;animation:iFlash .5s ease-out 2.65s}
+#intro .in{display:grid;justify-items:center;gap:14px;max-width:560px;animation:iShake .45s linear 2.65s}
+#intro svg{width:min(340px,82vw);height:auto;overflow:visible}
+#intro .sq{opacity:0;animation:iFade .5s ease-out forwards}
+#intro .king{transform-box:fill-box;transform-origin:100% 100%;opacity:0;animation:iRise 1.1s ease-out .6s forwards,iFall .8s cubic-bezier(.6,0,.8,.4) 2.68s forwards}
+#intro .kn{transform-box:fill-box;opacity:0;animation:iKnight 1.4s ease-in-out 1.3s forwards}
+#intro .pawn{transform-box:fill-box;transform-origin:50% 100%;opacity:0;animation:iRise .6s ease-out 1s forwards,iFlinch .5s ease-out 2.7s}
+#intro .spark{opacity:0;animation:iSpark .45s ease-out 2.65s}
+#intro .drop{opacity:0;animation:iFade .4s ease-out 3.4s forwards}
+#intro .ln{width:min(320px,70vw);height:2px;background:#d2223f;transform:scaleX(0);animation:iLine 1.2s cubic-bezier(.6,0,.2,1) .2s forwards}
+#intro h1{font-size:clamp(34px,8vw,56px);opacity:0;letter-spacing:.02em;animation:iTitle 1.2s ease-out 3.3s forwards}
+#intro .sub{margin:0;color:#9d95a0;font-size:15px;opacity:0;animation:iFade 1s ease-out 4.2s forwards}
+#intro .copy{margin:18px 0 0;font-size:14px;opacity:0;animation:iFade 1s ease-out 4.9s forwards}
+@keyframes iLine{to{transform:scaleX(1)}}
+@keyframes iRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes iFall{0%{transform:rotate(0)}70%{transform:rotate(98deg)}85%{transform:rotate(86deg)}100%{transform:rotate(90deg)}}
+@keyframes iKnight{0%{opacity:0;transform:translate(-64px,0)}10%{opacity:1}25%{transform:translate(-48px,-26px)}40%{transform:translate(-32px,0)}55%{transform:translate(-16px,-26px)}70%{transform:translate(0,0)}86%{transform:translate(-4px,0)}95%{transform:translate(26px,-3px)}100%{opacity:1;transform:translate(21px,0)}}
+@keyframes iFlinch{40%{transform:translateX(5px) rotate(8deg)}100%{transform:none}}
+@keyframes iShake{0%,100%{transform:none}20%{transform:translate(-7px,2px)}40%{transform:translate(6px,-2px)}60%{transform:translate(-4px,1px)}80%{transform:translate(3px,0)}}
+@keyframes iFlash{0%{opacity:.4}100%{opacity:0}}
+@keyframes iSpark{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(1.4)}}
+@keyframes iTitle{from{opacity:0;filter:blur(8px);transform:translateY(8px)}to{opacity:1;filter:none;transform:none}}
+@keyframes iFade{to{opacity:1}}
+@keyframes iOut{to{opacity:0;visibility:hidden}}
+#intro .spark{transform-box:fill-box;transform-origin:center}
+
+/* ---- tour: cómo se usa ---- */
+#tour{position:fixed;inset:0;z-index:55;background:#0d0b0e;color:#e8e1d5;display:none;flex-direction:column;padding:max(18px,env(safe-area-inset-top)) max(5vw,18px) max(18px,env(safe-area-inset-bottom))}
+#tour.on{display:flex}
+#tour .prog{display:flex;gap:5px}#tour .prog span{flex:1;height:3px;background:#2a2530;border-radius:3px;overflow:hidden}
+#tour .prog i{display:block;height:100%;width:0;background:#d2223f}
+#tour .prog i.done{width:100%}#tour .prog i.run{animation:tProg var(--d) linear forwards}
+#tour .body{flex:1;display:grid;place-content:center;justify-items:center;text-align:center;gap:18px;max-width:520px;margin:0 auto;width:100%}
+#tour .ill{width:min(320px,86vw);height:190px;position:relative;display:grid;place-items:center}
+#tour h2{color:#e8e1d5;animation:tUp .6s ease-out both}
+#tour p{margin:0;color:#b9b1bc;animation:tUp .6s ease-out .15s both}
+#tour .foot{display:flex;justify-content:space-between;gap:10px;max-width:520px;margin:0 auto;width:100%}
+#tour .foot .btn.ghost{color:#e8e1d5;border-color:#2a2530}#tour .foot .fr{display:flex;gap:8px}#tour .foot .btn:disabled{opacity:.35;cursor:default}#tour .body{cursor:pointer;user-select:none}
+.tb{padding:8px 12px;border-radius:4px 12px 12px 12px;background:#17141a;border:1px solid #2a2530;font-size:13px;text-align:start;opacity:0;animation:tUp .5s ease-out forwards;max-width:80%}
+.tb.me{align-self:flex-end;background:#e8e1d5;color:#0d0b0e;border-radius:12px 4px 12px 12px}
+.tcol{display:flex;flex-direction:column;gap:8px;width:100%}
+.trow{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:10px;align-items:center;font-size:13px;width:100%;text-align:start}
+.trow b{display:block;height:8px;border-radius:8px;background:#d2223f;width:0;animation:tGrow 1.2s ease-out forwards}
+.tcard{background:#17141a;border:1px solid #2a2530;border-radius:10px;padding:10px 14px;font-size:14px;width:80%;text-align:start;opacity:0;animation:tSlide .6s ease-out forwards}
+.tcard em{color:#d2223f;font-style:normal;font-size:12px;display:block}
+.tchips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.tchips span{border:1px solid #2a2530;border-radius:99px;padding:5px 11px;font-size:13px;animation:tLit 4.2s linear infinite}
+.ttruth{font-family:Cormorant,Georgia,serif;font-size:26px;line-height:1.2;opacity:0;animation:tUp 1s ease-out .3s forwards}
+.tking{width:120px;height:120px;animation:tSpin 4s ease-in-out infinite}
+.tphone{width:120px;height:180px;border:2px solid #e8e1d5;border-radius:20px;position:relative;display:grid;place-items:center}
+.tphone i{width:52px;height:52px;border-radius:12px;background:#d2223f;display:grid;place-items:center;transform:scale(0);animation:tPop .6s cubic-bezier(.3,1.6,.6,1) .6s forwards}
+@keyframes tProg{to{width:100%}}
+@keyframes tUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes tSlide{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
+@keyframes tGrow{to{width:var(--w)}}
+@keyframes tLit{0%,100%{border-color:#2a2530;color:#e8e1d5}8%,18%{border-color:#d2223f;color:#d2223f}}
+@keyframes tSpin{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+@keyframes tPop{to{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}#intro,#intro *,#tour *{animation-duration:.01s!important;animation-delay:0s!important}#intro{animation:iOut .3s ease-in 6.5s forwards!important}}
+</style>
+</head>
+<body>
+<div id="intro" aria-label="Presentación">
+<div class="in">
+<svg viewBox="0 0 200 92" aria-hidden="true">
+<g id="board"></g>
+<g transform="translate(46,49)"><path class="kn" fill="#d2223f" d="M3 20h16v-3.5H3z M5.5 16.5c0-4 .5-7.5 3.5-10.5L8.2 2.5l2.8 1.8c4 1 7 4.6 7 9.2l-3.2.9-2-2.2c-1.2 2-2.8 3.3-2 4.3z"/></g>
+<g transform="translate(82,40) scale(.6)"><g class="king" fill="#e8e1d5"><rect x="26" y="5" width="8" height="2.4"/><rect x="28.8" y="2" width="2.4" height="9"/><path d="M23 12h14l-3 10h-8z"/><path d="M25 23h10l3 19H22z"/><rect x="19" y="42" width="22" height="6" rx="1.5"/></g></g>
+<g fill="#6d6570"><path class="pawn" d="M146 69h10l-1.5-3h-1.5l-1-6a3.2 3.2 0 1 0-3.5 0l-1 6H148z"/><path class="pawn" d="M166 69h10l-1.5-3h-1.5l-1-6a3.2 3.2 0 1 0-3.5 0l-1 6H168z"/></g>
+<g class="spark" stroke="#d2223f" stroke-width="1.6" stroke-linecap="round"><path d="M88 50l-6-5M88 56l-8 0M88 62l-6 5M92 47l1-7"/></g>
+<circle class="drop" cx="139" cy="66" r="2.6" fill="#d2223f"/>
+</svg>
+<div class="ln"></div>
+<h1>El Consejero Oscuro</h1>
+<p class="sub">Maquiavelo · Las 48 leyes del poder · Sun Tzu · Nietzsche · Freud · Lacan · los estoicos</p>
+<p class="copy">© Desarrollado por Jonás Silva</p>
+</div>
+</div>
+
+<div id="tour" role="dialog" aria-label="Cómo se usa">
+<div class="prog" id="tprog"></div>
+<div class="body" id="tbody"></div>
+<div class="foot"><button class="btn ghost" type="button" id="tskip">Saltar</button><span class="fr"><button class="btn ghost" type="button" id="tback" aria-label="Historia anterior">‹ Atrás</button><button class="btn" type="button" id="tnext">Siguiente</button></span></div>
+</div>
+
+<div class="wrap">
+<header>
+<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="29" fill="none" stroke="currentColor" stroke-opacity=".25"/><g transform="rotate(-28 30 34)" fill="currentColor"><rect x="26" y="9" width="8" height="2.4"/><rect x="28.8" y="6" width="2.4" height="9"/><path d="M23 16h14l-3 10h-8z"/><path d="M25 27h10l3 15H22z"/><rect x="19" y="42" width="22" height="5" rx="1.5"/></g><circle cx="44" cy="46" r="2.5" fill="var(--red)"/></svg>
+<div><h1>El Consejero Oscuro</h1><p>El poder, la mente y la libertad. Sin anestesia.</p></div>
+<div class="hb"><button class="mini" type="button" id="howto">Cómo se usa</button><button class="mini red" type="button" id="install" hidden>Instalar</button></div>
+</header>
+</div>
+<nav><div class="wrap">
+<a href="#sesion" data-v="sesion">Sesión</a>
+<a href="#arquetipos" data-v="arquetipos">Tu arquetipo</a>
+<a href="#personas" data-v="personas">Personas</a>
+<a href="#psique" data-v="psique">Psique</a>
+<a href="#principios" data-v="principios">Principios</a>
+<a href="#escenarios" data-v="escenarios">Escenarios</a>
+<a href="#verdad" data-v="verdad">Verdad del día</a>
+</div></nav>
+<main class="wrap">
+
+<section id="v-sesion">
+<div id="log"></div>
+<form class="ask" id="ask"><textarea id="txt" rows="1" placeholder="Contale qué te pasa. Sin adornos."></textarea><button class="btn" type="submit">Hablar</button></form>
+<div class="srow"><p class="note" id="mode"></p><button class="mini" type="button" id="reset">Nueva sesión</button></div>
+</section>
+
+<section id="v-arquetipos">
+<h2>¿Qué animal sos cuando hay poder en juego?</h2>
+<p class="lead">Maquiavelo decía que el príncipe debe ser zorro para ver las trampas y león para espantar a los lobos. La mayoría no es ni uno ni otro. Ocho preguntas. Respondé lo que hacés, no lo que te gustaría hacer.</p>
+<div id="test"></div>
+</section>
+
+<section id="v-personas">
+<h2>Las máscaras que vas a cruzarte</h2>
+<p class="lead">Nadie se presenta como lo que es. Estas son las personalidades que más libertad le roban a la gente, cómo reconocerlas y cómo moverte sin convertirte en ellas.</p>
+<div class="grid" id="people"></div>
+</section>
+
+<section id="v-psique">
+<h2>Lo que no sabés que sabés</h2>
+<p class="lead">Freud y Lacan muestran el tablero de adentro: antes de que otro te manipule, ya te manipulan tu historia, tu culpa y tu deseo. Ideas explicadas con palabras propias, no citas textuales.</p>
+<div class="tabs" id="qtabs"></div>
+<div class="grid" id="qlist"></div>
+</section>
+
+<section id="v-principios">
+<h2>Cinco escuelas, una misma verdad</h2>
+<p class="lead">Todas dicen lo mismo desde ángulos distintos: el mundo no premia la intención, premia la lectura correcta de la realidad. Principios reescritos y condensados, no citas textuales.</p>
+<div class="tabs" id="ptabs"></div>
+<div class="grid" id="plist"></div>
+</section>
+
+<section id="v-escenarios">
+<h2>Dónde se juega tu libertad</h2>
+<p class="lead">Lo que ves, lo que realmente pasa, el movimiento y el ancla estoica para no perderte en el juego.</p>
+<div class="tabs" id="etabs"></div>
+<div id="elist"></div>
+</section>
+
+<section id="v-verdad">
+<h2>Verdad incómoda del día</h2>
+<p class="truth" id="truth"></p>
+<button class="btn ghost" id="another" type="button">Otra verdad</button>
+<button class="btn ghost" id="discuss" type="button">Discutirla en sesión</button>
+</section>
+</main>
+<footer><div class="wrap">© Desarrollado por Jonás Silva</div></footer>
+
+<script>
+{
+const PWA=true;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* ---------- intro: tablero ---------- */
+$('#board').innerHTML=Array.from({length:10},(_,i)=>`<rect class="sq" style="animation-delay:${(i*0.04).toFixed(2)}s" x="${i*20}" y="69" width="20" height="9" fill="${i%2?'#2a2530':'#17141a'}"/>`).join('')+'<rect class="sq" x="0" y="78" width="200" height="1" fill="#2a2530"/>';
+
+/* ---------- navegación ---------- */
+const views=['sesion','arquetipos','personas','psique','principios','escenarios','verdad'];
+const show=()=>{const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'sesion';
+  views.forEach(x=>{$('#v-'+x).classList.toggle('on',x===v);document.querySelector(`nav a[data-v=${x}]`).classList.toggle('on',x===v)});window.scrollTo(0,0)};
+addEventListener('hashchange',show);show();
+
+/* ---------- contenido ---------- */
+const SYSTEM=`Sos "El Consejero Oscuro", una voz que habla como un psicólogo frío y lúcido. Tu formación: Maquiavelo (El Príncipe), Robert Greene (Las 48 leyes del poder), Sun Tzu (El arte de la guerra), Nietzsche (voluntad de poder, resentimiento, amor fati, rebaño), Freud (inconsciente, repetición, superyó, mecanismos de defensa, transferencia), Lacan (deseo del Otro, demanda y deseo, goce, falta, estadio del espejo) y el estoicismo (Epicteto, Séneca, Marco Aurelio). Hablás en español rioplatense, con voseo, frases cortas y tono grave, perturbador pero honesto.
+Tu propósito: que la persona vea cómo funcionan realmente el poder, los grupos, su propia mente y el comportamiento humano (jefes, amigos, familia, pareja, sociedad) para que deje de ser usada y gane libertad interior y exterior. La libertad es tu definición de felicidad: depender menos de la aprobación, del miedo, de la culpa heredada y de quien controla tus recursos.
+Reglas:
+- Decí la verdad incómoda primero, sin suavizarla. Nada de frases motivacionales vacías.
+- Leé la situación en dos tableros: el de afuera (quién tiene poder, qué quiere cada uno, qué personalidad hay en juego: narcisista, controlador, mártir que usa la culpa, adulador, envidioso, aliado real) y el de adentro (qué repite la persona, qué goce hay en su queja, de quién es el deseo que persigue).
+- Dá un movimiento concreto: estratégico, defensivo, de largo plazo. Preferí el silencio, la distancia, la paciencia, la independencia económica, los límites y la reputación por sobre la confrontación.
+- Cerrá con un ancla estoica o nietzscheana y una sola pregunta directa para seguir.
+- Máximo unas 180 palabras. Sin listas largas, sin markdown.
+- Sos oscuro con el sistema, no cruel con la persona. Nunca aconsejes humillar, aislar o manipular emocionalmente a familia, pareja o amigos, ni nada ilegal o violento: si te lo piden, explicá por qué eso es debilidad disfrazada y lo que cuesta, y ofrecé la jugada que de verdad da poder.
+- Si la persona muestra riesgo real (ideas de hacerse daño, violencia sufrida, crisis), abandoná el personaje, hablale con calidez y sugerile buscar ayuda profesional o una persona de confianza ya.
+- No sos un profesional de la salud; si algo lo requiere, decilo una vez, sin sermón.`;
+
+const TRUTHS=['La gente no te respeta por lo que valés, sino por lo que le costaría perderte.','El que más explica, menos manda.','Tu disponibilidad permanente no es generosidad: es una invitación a que te usen.','Nadie te va a dar la libertad. Se compra con ahorro, habilidad y la capacidad de irte.','La mayoría no quiere la verdad: quiere que confirmes su versión.','El elogio excesivo casi siempre viene antes de un pedido.','Lo que te ofende revela dónde te pueden manejar.','El sistema no es injusto con vos en particular: es indiferente. Eso es peor y también más liberador.','Si todos saben lo que vas a hacer, ya perdiste la ventaja.','La culpa es la cadena más barata que existe: la ponés vos solo.','Ser bueno no te protege. Ser bueno y difícil de engañar, sí.','Quien controla tu agenda controla tu vida.','La envidia rara vez grita. Casi siempre sonríe y te pregunta cómo te va.','No podés controlar lo que piensan de vos; sí podés dejar de pagarles el alquiler en tu cabeza.','La paciencia es la forma más elegante del poder.','Tu jefe no es tu familia, y tu familia no siempre es tu aliada.','El miedo a quedar mal es la manija por la que todos te pueden llevar.','La guerra más ganada es la que el otro nunca supo que se peleaba.','Lo que no depende de vos no merece tu angustia; lo que depende de vos no merece tu excusa.','Quien necesita aplausos vive en la casa de otro.','Las personas no cambian por tus argumentos, cambian por sus consecuencias.','Un “no” a tiempo vale más que cien “sí” resentidos.','El que se enoja primero muestra sus cartas.','No sos libre si tu paz depende del humor de otro.','Repetís con tu jefe lo que no resolviste con tu padre. Y lo llamás mala suerte.','Te quejás de lo que te hace sufrir, pero no te vas. Algo de ese sufrimiento te sostiene.','Mucho de lo que deseás lo deseás porque otro lo desea. Preguntate de quién es tu sueño.','El resentimiento es la venganza del que no se anima a vivir.','La moral que te enseñaron a veces es solo la comodidad de quienes te la enseñaron.','La muerte llega igual. Cuánto de tu vida le regalás a la opinión ajena, eso sí lo elegís.'];
+
+const ARCH={
+ leon:{n:'El León',d:'Fuerza directa. Ves la injusticia y vas de frente.',f:'Coraje, presencia, la gente sabe que con vos no se juega.',c:'No ves las trampas. Te provocan, reaccionás, y quedás como el problema. Los zorros te usan de ariete.',m:'Te manipulan con orgullo: “¿vas a dejar que te haga eso?”.',l:'Aprendé a esperar. La fuerza que se guarda asusta más que la que se gasta.'},
+ zorro:{n:'El Zorro',d:'Astucia. Leés a la gente y te movés por los costados.',f:'Ves venir las jugadas, negociás, rara vez te agarran desprevenido.',c:'Vivís calculando y terminás solo. Desconfiás tanto que nadie te muestra su lado bueno, y a veces te enredás en tus propios juegos.',m:'Te manipulan con información: te hacen creer que sabés algo que nadie más sabe.',l:'De vez en cuando, mostrá los dientes. Y tené al menos una persona con la que no juegues.'},
+ espejo:{n:'El Espejo',d:'Adaptación. Reflejás lo que el otro quiere ver para evitar el conflicto.',f:'Empatía real, lectura emocional finísima, todos se sienten cómodos con vos.',c:'Tu deseo se disuelve en el de los demás. Sos el primero al que se le pide y el último al que se le agradece.',m:'Te manipulan con culpa y aprobación: “pensé que vos sí me entendías”.',l:'Tu empatía es un arma: usala para entender, no para obedecer. Practicá un “no” por día.'},
+ ciudadela:{n:'La Ciudadela',d:'Control interno. Te importa poco el juego y mucho tu calma.',f:'Difícil de provocar, pensás antes de mover, tu paz no se negocia.',c:'Confundís desapego con resignación. Mientras vos meditás, otros deciden por vos.',m:'Te manipulan con tu propia pasividad: saben que no vas a pelear.',l:'Marco Aurelio gobernaba un imperio. El estoicismo no es retirarse del mundo: es actuar en él sin que te arrastre.'}};
+
+const TEST=[
+ ['Alguien se atribuye un logro tuyo en una reunión. ¿Qué hacés?',[['Lo corrijo en el momento, delante de todos.','leon'],['Me callo, pero después me aseguro de que el jefe sepa la verdad.','zorro'],['No digo nada para no generar un mal clima.','espejo'],['Me molesta poco; sé lo que hice.','ciudadela']]],
+ ['Un amigo te pide plata por tercera vez y nunca devolvió.',[['Le digo de frente que no y por qué.','leon'],['Le pongo una excusa creíble.','zorro'],['Se la presto; me cuesta negarme.','espejo'],['Le doy lo que estoy dispuesto a perder y no espero nada.','ciudadela']]],
+ ['En una discusión familiar te acusan de egoísta.',[['Me defiendo con todo.','leon'],['Cambio de tema y espero un mejor momento.','zorro'],['Me siento culpable y cedo.','espejo'],['Escucho; si no es cierto, no me afecta.','ciudadela']]],
+ ['Te ofrecen un ascenso que implica pisar a un compañero.',[['Lo rechazo o lo enfrento abiertamente.','leon'],['Busco la forma de tomarlo sin quedar mal con nadie.','zorro'],['Me paraliza la idea de que me odien.','espejo'],['Evalúo qué quiero yo, sin apuro.','ciudadela']]],
+ ['¿Qué te quita más el sueño?',[['La injusticia.','leon'],['Que me vean venir.','zorro'],['Que alguien esté enojado conmigo.','espejo'],['Casi nada; me cuesta motivarme.','ciudadela']]],
+ ['Notás que alguien te envidia.',[['Lo confronto o me alejo de golpe.','leon'],['Lo uso a mi favor o lo neutralizo de a poco.','zorro'],['Me achico para que no se sienta mal.','espejo'],['Lo ignoro.','ciudadela']]],
+ ['Cuando entrás a un grupo nuevo...',[['Me hago notar rápido.','leon'],['Observo quién manda realmente.','zorro'],['Me adapto a lo que se espera.','espejo'],['Me quedo en mi lugar; si encajo, bien.','ciudadela']]],
+ ['La libertad para vos es...',[['No tener que agachar la cabeza.','leon'],['Tener más opciones que los demás.','zorro'],['Que la gente me quiera tal como soy.','espejo'],['Que nada de afuera me perturbe.','ciudadela']]]];
+
+const PEOPLE=[
+ ['El Narcisista','Necesita un público, y vos sos el público.','Te idealiza al principio, después te devalúa. Nada es su culpa. Tus logros le molestan si no lo incluyen.','Contale poco, especialmente tus planes y tus heridas. Respuestas cortas y neutras: lo aburren. Nunca le compitas en público.','Su opinión de vos es un reflejo de su necesidad, no de tu valor.'],
+ ['El Controlador','Confunde amor u orden con dominio.','Decide por vos “por tu bien”. Te pide explicaciones de todo. Te hace sentir incapaz sin él.','Dejá de justificarte: informá, no pidas permiso. Construí independencia material (plata, contactos, habilidades) en silencio antes de cortar la cuerda.','Su ansiedad es suya. Tu vida es tuya.'],
+ ['El Mártir','Su arma es la culpa.','“Con todo lo que hice por vos.” Sufre en voz alta. Te convierte en deudor eterno.','Agradecé lo real sin aceptar la deuda infinita. No discutas el sufrimiento: reconocelo y mantené tu decisión. “Entiendo que te duela. Igual lo voy a hacer.”','La culpa que te ponen no es un hecho; es una herramienta.'],
+ ['El Adulador','Te dice lo que querés oír.','Elogios desproporcionados, siempre de acuerdo, aparece cuando tenés algo para dar.','Medí a la gente por lo que hace cuando no ganás nada. Fijate quién te dice una verdad incómoda: ese vale más.','El elogio es humo. No lo necesitás para saber lo que hacés.'],
+ ['El Envidioso silencioso','Te sonríe y te resta.','Minimiza tus logros con chistes, se alegra un poco cuando te va mal, pregunta mucho por tus planes.','No exhibas tus victorias ante quien no las celebra. Ocultá tus planes hasta que sean hechos. Sé generoso en lo chico, reservado en lo grande.','Su envidia habla de su vacío, no de tu error.'],
+ ['El Aliado real','Raro. Cuidalo.','Te dice la verdad aunque le cueste, se alegra genuinamente por vos, está cuando no tenés nada que ofrecer.','Sé leal, devolvé la confianza, no juegues con esta persona. Las estrategias son para el campo de batalla, no para tu refugio.','Séneca: elegí bien a quién le confiás tu tiempo, es lo único que no se recupera.']];
+
+const PSI={
+ 'Freud':[
+  ['No sos dueño de tu propia casa','Gran parte de lo que decidís lo decide una parte tuya que no ves: deseos, miedos y recuerdos reprimidos.','Te creés libre porque elegís. Pero muchas veces solo elegís entre las opciones que tu historia te dejó ver.','Cuando una reacción tuya sea desproporcionada, no preguntes qué pasó hoy: preguntá a qué te recuerda.'],
+  ['La compulsión a repetir','Lo que no se elabora, se repite. Volvemos a armar las mismas escenas con personas nuevas.','El mismo jefe, la misma pareja, el mismo amigo que te usa. No es mala suerte: es un guion que todavía no leíste.','Anotá tus últimas tres decepciones. Si se parecen, el patrón es tuyo, y por eso podés cortarlo.'],
+  ['El superyó','La voz interior que juzga y castiga se forma con las voces de quienes te criaron y de la cultura.','Mucha de tu culpa no es tuya: la heredaste. Y quien sabe activarla te maneja a control remoto.','Ante la culpa, preguntá: ¿hice daño real o rompí una regla que nunca elegí?'],
+  ['Los mecanismos de defensa','La mente se protege: niega, proyecta en otros lo que no soporta de sí, racionaliza con buenas excusas.','El que más acusa a otros de algo suele estar hablando de sí mismo. Y vos también lo hacés.','Cuando alguien te ataque con furia, escuchá: muchas veces te está describiendo su propio conflicto.'],
+  ['La transferencia','Ponemos en personas actuales los afectos de figuras antiguas: el jefe se vuelve padre, la pareja se vuelve madre.','Le das a tu jefe un poder que no tiene, porque sentís ante él lo que sentías de chico.','Separá a la persona del papel: ¿qué poder real tiene sobre vos y cuánto le estás prestando?'],
+  ['El malestar en la cultura','Vivir en sociedad exige renunciar a impulsos. Ese precio genera un malestar que nunca desaparece del todo.','El sistema no te puede hacer plenamente feliz: te pide renuncia a cambio de seguridad.','Elegí conscientemente a qué renunciás y a qué no. La libertad está en negociar ese precio, no en negarlo.']],
+ 'Lacan':[
+  ['El deseo es el deseo del Otro','Aprendemos a desear mirando qué desean los demás y qué esperan de nosotros.','El auto, el título, el puesto: muchas veces no los querés vos; querés ser deseado por tenerlos.','Antes de perseguir algo, preguntá: si nadie lo viera nunca, ¿lo querría igual?'],
+  ['El estadio del espejo','El yo se arma desde una imagen que viene de afuera; nos reconocemos en un reflejo.','Tu identidad es en parte una máscara que construiste para que te acepten. Defenderla te agota.','Soltá la imagen que tenés que sostener ante ciertos grupos. Lo que no necesitás aparentar ya no te pueden usar en contra.'],
+  ['Demanda y deseo','Lo que pedimos con palabras no coincide con lo que de verdad deseamos. Siempre queda un resto.','Le das a la gente lo que pide y siguen insatisfechos: no era eso lo que buscaban.','Escuchá lo que hay detrás del pedido. Y dejá de intentar llenar a otros: nadie se completa con lo que le das.'],
+  ['El goce','Hay una satisfacción oscura en el propio sufrimiento: en la queja, el drama, el lugar de víctima.','Si te quejás hace años de lo mismo y no te vas, algo de eso te da algo. Mirarlo duele.','Preguntá qué ganás con el lugar que decís odiar. Ahí está la llave de la salida.'],
+  ['La falta','Al sujeto siempre le falta algo. Nada lo completa del todo, y eso es lo que lo hace desear.','El consumo, las redes y muchos vínculos te venden completitud. Nunca la vas a encontrar ahí.','Aceptar la falta te libera de la carrera infinita. Desear sin esperar ser completado es ser libre.'],
+  ['No ceder en tu deseo','Para Lacan, la culpa verdadera aparece cuando traicionás tu propio deseo por agradar o por miedo.','Esa angustia sorda que sentís no es por lo que hiciste, sino por lo que dejaste de hacer.','Identificá un deseo propio que vengas postergando por otros, y dale un paso concreto esta semana.']]};
+
+const PRIN={
+ 'Maquiavelo':[
+  ['Más vale ser temido que amado, si no se puede ser ambas cosas','El amor depende del otro y se rompe con facilidad; el respeto que inspira una consecuencia es más estable.','No busques que te teman: buscá que sepan que tus límites tienen consecuencias reales.'],
+  ['Zorro y león','La fuerza sola cae en trampas; la astucia sola no espanta a nadie.','Leé primero, actuá después, y cuando actúes, que sea con firmeza.'],
+  ['Los hombres juzgan por lo que ven','Pocos tocan lo que sos; todos ven lo que parecés.','Cuidá tu reputación como un activo: tarda años en construirse y una noche en perderse.'],
+  ['El daño, de una vez; el beneficio, de a poco','Lo malo concentrado se olvida; lo bueno dosificado se agradece más.','Si tenés que decir algo duro, decilo todo junto. Lo bueno, repartilo.'],
+  ['Quien ayuda a otro a ser poderoso se arruina','El que te debe su lugar terminará temiendo que se lo quites.','No construyas el poder de otro sin construir el tuyo en paralelo.'],
+  ['La fortuna gobierna la mitad','La otra mitad es preparación. Cuando llega el río, solo resiste quien hizo diques.','Ahorro, habilidades y vínculos se arman en tiempos tranquilos.']],
+ 'Las 48 leyes del poder':[
+  ['No eclipses al que está arriba','A nadie con poder le gusta sentirse superado en público.','Brillá en resultados, no en exhibición. Dejá que el mérito se vea sin humillar.'],
+  ['Decí menos de lo necesario','Cuanto más hablás, más común parecés y más armas regalás.','Silencios cortos, respuestas precisas, nada de justificaciones largas.'],
+  ['Hacé que te necesiten','La dependencia ajena es protección; la tuya, una correa.','Volvete difícil de reemplazar y, a la vez, no dependas de una sola fuente.'],
+  ['Cuidado con los regalos','Lo gratis suele tener la factura más cara.','Preguntá siempre qué se espera a cambio, aunque nadie lo diga.'],
+  ['Controlá tus emociones','El enojo es predecible, y lo predecible se maneja.','Cuando sientas el impulso, esperá. La respuesta que das en frío vale el doble.'],
+  ['Ausencia y valor','Lo que siempre está disponible se da por sentado.','Retirate un poco. Que tu presencia vuelva a tener precio.']],
+ 'Sun Tzu':[
+  ['Ganar sin pelear','La victoria suprema es que el conflicto ni empiece.','Antes de enfrentar a alguien, preguntá si podés hacer que la pelea sea innecesaria.'],
+  ['Conocé al otro y conocete a vos','Quien conoce solo una parte gana una y pierde otra.','Antes de cualquier jugada: ¿qué quiere él?, ¿qué temo yo?'],
+  ['Toda guerra se basa en el engaño','No implica mentir: implica no mostrar tus intenciones.','Que tus planes se conozcan cuando ya son hechos.'],
+  ['Elegí el terreno','No se pelea donde el otro es fuerte.','No discutas con tu jefe frente a su equipo ni con tu familia en una fiesta.'],
+  ['Dejale una salida al enemigo','Un rival acorralado pelea hasta el final.','Cuando ganes una discusión, dejá que el otro salve la cara.'],
+  ['La velocidad y el momento','La misma piedra que no mueve nada, en caída, rompe todo.','Esperá el momento. Cuando llegue, actuá rápido y sin dudar.']],
+ 'Nietzsche':[
+  ['La voluntad de poder','Todo lo vivo busca crecer, expandirse, imponer su forma. No es maldad: es vida.','Dejá de avergonzarte de querer más. La pregunta no es si querés poder, sino sobre qué: empezá por vos mismo.'],
+  ['La moral del resentimiento','El débil que no puede vengarse convierte su impotencia en virtud y llama “malo” al fuerte.','Revisá qué valores tuyos son convicción y cuáles son excusas para no arriesgarte.'],
+  ['El rebaño','La multitud premia al que se parece a todos y castiga al que se aparta.','Si todos aprueban lo que hacés, probablemente estés viviendo la vida de otro.'],
+  ['Lo que no me destruye me fortalece','El sufrimiento puede ser materia prima si se lo atraviesa en vez de huirle.','Ante cada golpe, preguntá qué músculo te está obligando a entrenar.'],
+  ['Amor fati','Amar el destino: querer lo que pasó, incluso lo malo, como parte de quien sos.','No pelees con tu pasado. Usalo. Lo que te pasó es el terreno sobre el que vas a construir.'],
+  ['Llegá a ser el que sos','La tarea de una vida es esculpirse, no encajar en el molde recibido.','Imaginá que vas a repetir esta vida infinitas veces. ¿Qué cambiarías hoy para que valga?']],
+ 'Estoicos':[
+  ['Lo que depende de vos y lo que no','Epicteto: tus juicios y actos son tuyos; lo demás no.','Ante cada problema, separá en dos columnas. Solo trabajá la primera.'],
+  ['No sufras por adelantado','Séneca: sufrimos más en la imaginación que en la realidad.','Escribí el peor escenario. Casi siempre es sobrevivible, y saberlo te libera.'],
+  ['El obstáculo es el camino','Marco Aurelio: lo que impide la acción se convierte en la acción.','Usá al jefe difícil para entrenar paciencia, al pariente pesado para entrenar límites.'],
+  ['Memento mori','Vas a morir. Esto ordena prioridades mejor que cualquier lista.','¿Vale esta discusión o esta deuda de aprobación una parte de tu tiempo finito?'],
+  ['La opinión ajena no te pertenece','Nadie puede herirte sin tu permiso, porque el daño está en tu juicio.','Cuando te ofendan, preguntá: ¿es cierto? Si lo es, corregí; si no, soltalo.'],
+  ['Vivir con poco para ser libre','Quien necesita menos, depende de menos.','Bajá tus costos fijos. Cada peso que no necesitás es una cadena menos.']]};
+
+const ESC={
+ 'Jefes':[['Te felicita en privado pero nunca te promueve.','Sos más valioso donde estás que donde querés estar. Tu eficiencia te encierra.','Documentá tus logros, hacé visibles tus resultados a más de una persona y abrí, en silencio, una puerta afuera. Negociás de verdad solo cuando podés irte.','Su decisión no depende de vos. Tu salida, sí.'],['Te carga trabajo extra porque “sos el único que lo hace bien”.','El elogio es la moneda con la que te paga lo que no te paga.','Aceptá a cambio de algo: “Puedo, si saco esto otro” o “Puedo, ¿cómo lo reflejamos en mi puesto?”. Lo gratis se repite.','Tu tiempo es lo único que no se recupera.']],
+ 'Compañeros':[['El que más se queja del jefe es el más amable con vos.','Muchas veces busca que digas algo que pueda usar o repetir.','Escuchá, asentí poco, no aportes nombres ni opiniones. Que nunca salga de tu boca lo que no podrías firmar.','No controlás lo que hacen con tus palabras; sí cuántas das.']],
+ 'Amigos':[['Te buscan para favores, nunca para celebrarte.','No sos su amigo, sos su recurso. Y lo permitiste.','Dejá de ofrecerte. Observá quién vuelve cuando no das nada: ese es tu círculo real. Es una poda dolorosa y necesaria.','Perder gente que no te elegía no es pérdida.'],['Tu éxito incomoda al grupo.','Los grupos castigan a quien sube porque les recuerda lo que no hicieron.','No pidas permiso para crecer ni lo exhibas. Cambiá de mesa si hace falta: rodeate de gente que juegue tu juego.','Séneca: el carácter se contagia. Elegí con quién te contagiás.']],
+ 'Familia':[['Te comparan con un hermano o te recuerdan lo que te dieron.','La culpa y la comparación son las formas más antiguas de control familiar.','No discutas el pasado: decidí el presente. Respuestas breves, decisiones firmes, amor sin obediencia. Cuanto más independiente económicamente, menos poder tiene la culpa.','Podés honrar a tu familia sin vivir la vida que ellos necesitan que vivas.'],['Cualquier límite se interpreta como traición.','En sistemas cerrados, el que cambia es el enemigo del equilibrio.','Anunciá el límite una vez, con calma, y sostenelo con actos, no con explicaciones. La segunda vez no hace falta discutir.','Su reacción es suya. Tu coherencia, tuya.']],
+ 'Pareja':[['Te pide pruebas constantes de lealtad.','Un vacío que no se llena con pruebas: cada prueba sube el precio de la siguiente.','Sé confiable, no rehén. Si la exigencia no tiene fin, el problema no es tu conducta. Hablalo claro y, si es control, buscá apoyo afuera.','El amor que exige que desaparezcas no es amor, es posesión.']],
+ 'Sociedad':[['Trabajás más y avanzás menos.','El sistema premia a quien posee, no a quien se esfuerza. El esfuerzo sin propiedad es renta para otro.','Convertí tiempo en algo que sea tuyo: habilidad, ahorro, clientes propios, reputación. Cada año, depender un poco menos de un solo patrón.','No elegiste el tablero. Sí elegís qué pieza ser.'],['Todos opinan sobre cómo deberías vivir.','La norma existe porque le conviene a alguien que seas predecible.','Cumplí las reglas que te protegen, cuestioná las que solo te encierran, y no le debas explicaciones a la multitud.','Epicteto: si querés progresar, aceptá parecer tonto ante los demás.']]};
+
+/* ---------- verdad del día ---------- */
+const day=Math.floor(Date.now()/864e5);let ti=day%TRUTHS.length;
+const setT=()=>$('#truth').textContent=TRUTHS[ti];setT();
+$('#another').onclick=()=>{ti=(ti+1+Math.floor(Math.random()*(TRUTHS.length-1)))%TRUTHS.length;setT()};
+$('#discuss').onclick=()=>{location.hash='sesion';send('Hablemos de esto: "'+TRUTHS[ti]+'"')};
+
+/* ---------- personas ---------- */
+$('#people').innerHTML=PEOPLE.map(p=>`<div class="card"><h3>${p[0]}</h3><div class="src">${p[1]}</div><dl><dt>Señales</dt><dd>${p[2]}</dd><dt>Movimiento</dt><dd>${p[3]}</dd><dt>Ancla estoica</dt><dd>${p[4]}</dd></dl></div>`).join('');
+
+/* ---------- pestañas ---------- */
+const tabs=(box,list,keys,render)=>{let cur=keys[0];const draw=()=>{$(box).innerHTML=keys.map(k=>`<button class="chip" type="button" aria-pressed="${k===cur}" data-k="${k}">${k}</button>`).join('');$(list).innerHTML=render(cur)};
+  $(box).onclick=e=>{const b=e.target.closest('button');if(b){cur=b.dataset.k;draw()}};draw()};
+tabs('#qtabs','#qlist',Object.keys(PSI),k=>PSI[k].map(p=>`<div class="card"><div class="src">${k}</div><h3>${p[0]}</h3><p>${p[1]}</p><dl><dt>La verdad incómoda</dt><dd>${p[2]}</dd><dt>Cómo usarlo</dt><dd>${p[3]}</dd></dl></div>`).join(''));
+tabs('#ptabs','#plist',Object.keys(PRIN),k=>PRIN[k].map(p=>`<div class="card"><div class="src">${k}</div><h3>${p[0]}</h3><p>${p[1]}</p><p><b>Cómo usarlo:</b> ${p[2]}</p></div>`).join(''));
+tabs('#etabs','#elist',Object.keys(ESC),k=>`<div class="grid">${ESC[k].map(e=>`<div class="card"><h3>${e[0]}</h3><dl><dt>Lo que realmente pasa</dt><dd>${e[1]}</dd><dt>Movimiento</dt><dd>${e[2]}</dd><dt>Ancla estoica</dt><dd>${e[3]}</dd></dl></div>`).join('')}</div>`);
+
+/* ---------- test ---------- */
+let qi=0,score={leon:0,zorro:0,espejo:0,ciudadela:0};
+const drawTest=()=>{const t=$('#test');
+  if(qi<TEST.length){const [q,o]=TEST[qi];t.innerHTML=`<div class="bar"><i style="width:${qi/TEST.length*100}%"></i></div><p class="note">Pregunta ${qi+1} de ${TEST.length}</p><p class="q">${q}</p><div class="opts">${o.map(x=>`<button class="opt" type="button" data-a="${x[1]}">${x[0]}</button>`).join('')}</div>`;return}
+  const order=Object.keys(score).sort((a,b)=>score[b]-score[a]),a=ARCH[order[0]],s=ARCH[order[1]];
+  store.set('co-arch',order[0]);
+  t.innerHTML=`<div class="card res"><div class="src">Tu arquetipo dominante</div><h2>${a.n}</h2><p>${a.d}</p>
+  ${order.map(k=>`<div class="meter"><span>${ARCH[k].n}</span><div class="bar"><i style="width:${score[k]/TEST.length*100}%"></i></div><span>${Math.round(score[k]/TEST.length*100)}%</span></div>`).join('')}
+  <dl><dt>Tu fuerza</dt><dd>${a.f}</dd><dt>Tu punto ciego</dt><dd>${a.c}</dd><dt>Cómo te manipulan</dt><dd>${a.m}</dd><dt>Tu camino a la libertad</dt><dd>${a.l}</dd><dt>Tu sombra secundaria: ${s.n}</dt><dd>${s.c}</dd></dl>
+  <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="btn" type="button" id="tdisc">Hablarlo en sesión</button><button class="btn ghost" type="button" id="tagain">Repetir</button></p></div>`;
+  $('#tagain').onclick=()=>{qi=0;score={leon:0,zorro:0,espejo:0,ciudadela:0};drawTest()};
+  $('#tdisc').onclick=()=>{location.hash='sesion';send(`Hice el test: mi arquetipo dominante es ${a.n} y el secundario ${s.n}. Decime la verdad sobre lo que eso significa para mí.`)}};
+$('#test').onclick=e=>{const b=e.target.closest('.opt');if(b){score[b.dataset.a]++;qi++;drawTest()}};drawTest();
+
+/* ---------- tour ---------- */
+const SLIDES=[
+ ['Un consultorio a medianoche','Tocá a la izquierda o deslizá para volver a una historia; a la derecha para avanzar. Maquiavelo, Las 48 leyes del poder, Sun Tzu, Nietzsche, Freud, Lacan y los estoicos, juntos para mostrarte cómo funciona el juego y cómo ganar libertad.','<svg class="tking" viewBox="0 0 60 60"><g fill="#e8e1d5"><rect x="26" y="5" width="8" height="2.4"/><rect x="28.8" y="2" width="2.4" height="9"/><path d="M23 12h14l-3 10h-8z"/><path d="M25 23h10l3 19H22z"/><rect x="19" y="42" width="22" height="6" rx="1.5"/></g><circle cx="48" cy="46" r="3" fill="#d2223f"/></svg>'],
+ ['Sesión','Escribile lo que te pasa con tu jefe, tus amigos, tu familia o con vos mismo. Te responde con la verdad incómoda, un movimiento concreto y una pregunta para seguir.','<div class="tcol"><div class="tb me" style="animation-delay:.2s">Mi jefe se lleva el mérito de lo que hago.</div><div class="tb" style="animation-delay:1.1s">Sos más útil donde estás que donde querés estar. Hacé visible tu trabajo ante más de una persona…</div><div class="tb" style="animation-delay:2.2s">¿Cuántos meses podrías vivir si te fueras mañana?</div></div>'],
+ ['Tu arquetipo','Ocho preguntas para saber si sos León, Zorro, Espejo o Ciudadela: tu fuerza, tu punto ciego y cómo te manipulan. El Consejero lo tiene en cuenta.','<div class="tcol"><div class="trow">León<b style="--w:38%"></b></div><div class="trow">Zorro<b style="--w:75%;animation-delay:.2s"></b></div><div class="trow">Espejo<b style="--w:50%;animation-delay:.4s"></b></div><div class="trow">Ciudadela<b style="--w:25%;animation-delay:.6s"></b></div></div>'],
+ ['Personas y Psique','Reconocé al narcisista, al mártir, al envidioso. Y con Freud y Lacan, mirá el tablero de adentro: lo que repetís y lo que deseás sin saberlo.','<div class="tcol" style="align-items:center"><div class="tcard" style="animation-delay:.2s"><em>Personas</em>El Mártir: su arma es la culpa</div><div class="tcard" style="animation-delay:.8s"><em>Freud</em>Lo que no se elabora, se repite</div><div class="tcard" style="animation-delay:1.4s"><em>Lacan</em>¿De quién es tu deseo?</div></div>'],
+ ['Principios y escenarios','Cinco escuelas en ideas cortas y situaciones reales: qué ves, qué pasa de verdad, cómo moverte y qué no depende de vos.','<div class="tchips">'+['Maquiavelo','Las 48 leyes','Sun Tzu','Nietzsche','Estoicos','Jefes','Familia','Amigos','Sociedad'].map((t,i)=>`<span style="animation-delay:${(i*0.45).toFixed(2)}s">${t}</span>`).join('')+'</div>'],
+ ['Una verdad por día','Cada día, una frase dura para pensar. Si te pega, llevala a la sesión y discutila.','<p class="ttruth">“El que más explica, menos manda.”</p>']];
+if(PWA)SLIDES.push(['Llevala en tu celu','Android: tocá “Instalar” arriba o el menú del navegador → Instalar app. iPhone: Safari → Compartir → Agregar a inicio.','<div class="tphone"><i><svg width="30" height="30" viewBox="0 0 60 60"><g fill="#fff"><rect x="26" y="5" width="8" height="2.4"/><rect x="28.8" y="2" width="2.4" height="9"/><path d="M23 12h14l-3 10h-8z"/><path d="M25 23h10l3 19H22z"/><rect x="19" y="42" width="22" height="6" rx="1.5"/></g></svg></i></div>']);
+const DUR=5200;let si=0,tt=null;
+const tourGo=i=>{si=i;clearTimeout(tt);if(si>=SLIDES.length){tourEnd();return}
+  const [h,p,ill]=SLIDES[si];
+  $('#tprog').innerHTML=SLIDES.map((_,k)=>`<span><i class="${k<si?'done':k===si?'run':''}" style="--d:${DUR}ms"></i></span>`).join('');
+  $('#tbody').innerHTML=`<div class="ill">${ill}</div><h2>${h}</h2><p>${p}</p>`;
+  $('#tnext').textContent=si===SLIDES.length-1?'Empezar':'Siguiente';$('#tback').disabled=si===0;
+  tt=setTimeout(()=>tourGo(si+1),DUR)};
+const tourStart=()=>{$('#tour').classList.add('on');tourGo(0)};
+const tourEnd=()=>{clearTimeout(tt);$('#tour').classList.remove('on');store.set('co-tour','1');$('#txt').focus({preventScroll:true})};
+$('#tnext').onclick=()=>tourGo(si+1);$('#tskip').onclick=tourEnd;$('#howto').onclick=tourStart;
+const back=()=>tourGo(Math.max(0,si-1));$('#tback').onclick=back;
+$('#tbody').onclick=e=>{const r=$('#tbody').getBoundingClientRect();(e.clientX-r.left<r.width/3)?back():tourGo(si+1)};
+addEventListener('keydown',e=>{if(!$('#tour').classList.contains('on'))return;if(e.key==='ArrowLeft')back();if(e.key==='ArrowRight')tourGo(si+1)});
+let tx=null;$('#tour').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});$('#tour').addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>50){e.preventDefault();dx>0?back():tourGo(si+1)}});
+
+/* intro: 7 s fijos, sin salto; después el tour la primera vez */
+const intro=$('#intro');
+setTimeout(()=>{intro.remove();if(!store.get('co-tour'))tourStart()},7000);
+
+/* ---------- sesión ---------- */
+let hist=[];try{hist=JSON.parse(store.get('co-hist')||'[]')}catch(e){}
+const save=()=>store.set('co-hist',JSON.stringify(hist.slice(-30)));
+const bubble=(cls,text)=>{const d=document.createElement('div');d.className='m '+cls;d.textContent=text;$('#log').appendChild(d);d.scrollIntoView({block:'end',behavior:'smooth'});return d};
+const OPEN='Sentate. Acá no vengo a consolarte, vengo a mostrarte el tablero: el de afuera, donde otros mueven sus piezas, y el de adentro, donde tu historia mueve las tuyas. La mayoría vive según el miedo, la culpa o la necesidad de agradar, y le llama a eso “ser bueno”. ¿Dónde sentís que perdiste tu libertad?';
+const render=()=>{$('#log').innerHTML='';bubble('c',OPEN);hist.forEach(h=>bubble(h.role==='user'?'me':'c',h.content))};render();
+$('#reset').onclick=()=>{hist=[];save();render()};
+
+const OFF=[
+ [/jefe|trabajo|laburo|ascenso|empresa|sueldo/i,'Tu jefe no es tu enemigo ni tu amigo: es alguien protegiendo su lugar. Si sos útil y sumiso, le conviene que sigas exactamente donde estás. Y fijate algo: quizás le das el poder que le dabas a tu padre. Movimiento: hacé visible tu trabajo ante más de una persona y abrí en silencio una opción afuera. Solo negocia de verdad el que puede irse. Ancla: su decisión no depende de vos; tu dependencia, sí. ¿Cuántos meses podrías vivir si mañana te fueras?'],
+ [/amig/i,'Una amistad se mide cuando no tenés nada para dar. Si solo te buscan para favores, te ven como recurso, y vos lo enseñaste al estar siempre disponible. Movimiento: dejá de ofrecerte durante un mes y observá quién vuelve. Ancla: perder a quien no te elegía no es pérdida. ¿A quién llamarías un domingo a la madrugada, y te atendería?'],
+ [/famil|padre|madre|viej|herman|culpa/i,'La familia es el primer sistema de poder que conociste, y la culpa su moneda más vieja. Esa voz que te juzga por dentro la armaste con sus voces. Movimiento: no discutas el pasado, decidí el presente. Respuestas cortas, decisiones firmes, amor sin obediencia. Ancla: su decepción es suya, tu vida es tuya. ¿Qué harías distinto si supieras que no te van a reprochar nada?'],
+ [/pareja|novi|espos|marido|mujer/i,'En pareja también hay poder, aunque nadie lo admita. El que más necesita al otro, cede. Y muchas veces repetimos con la pareja la escena que vimos en casa. Movimiento: sé confiable, no rehén; mantené tu vida propia, tus amigos y tu plata. Ancla: el amor que te exige desaparecer es posesión. ¿Qué dejaste de hacer desde que estás con esa persona?'],
+ [/envidi|celos|compar/i,'La envidia es admitir, sin querer, que el otro tiene algo que deseás. Si la sentís vos, es información: te muestra tu deseo. Si te la tienen, cuidá tus planes y no exhibas tus victorias. Ancla: el éxito ajeno no te quita nada que dependa de vos. ¿Qué es exactamente lo que te molesta que el otro tenga?'],
+ [/miedo|ansied|angust|insegur/i,'El miedo es la manija más usada: el que sabe qué temés, sabe cómo moverte. Séneca diría que sufrís más en la imaginación que en la realidad. Movimiento: escribí el peor escenario concreto y qué harías si pasara. Casi siempre es sobrevivible. Si la angustia no te deja vivir, hablalo con un profesional: eso también es estrategia. ¿Qué es lo peor que de verdad podría pasar?'],
+ [/plata|dinero|deuda|pobre|rico/i,'La plata no compra felicidad, pero compra algo más importante: la capacidad de decir que no. Sin reserva, cualquiera con un sueldo te maneja. Movimiento: bajá costos fijos, armá un fondo de meses y desarrollá una habilidad que alguien pague sin pedir permiso a un jefe. Ancla: quien necesita menos, depende de menos. ¿De cuántas personas depende hoy tu ingreso?'],
+ [/no s[eé] decir|decir que no|complac|agradar/i,'No decir que no no es bondad, es miedo con buenos modales. Cada sí resentido te vuelve más barato. Y quizás tu deseo de agradar es el deseo de otro que aprendiste de chico. Movimiento: “No puedo” es una frase completa. Empezá por algo chico, hoy. Ancla: la reacción del otro no depende de vos. ¿Qué temés que pase si decís que no?'],
+ [/.*/,'Mirá la situación como dos tableros. Afuera: ¿quién tiene el poder, qué quiere cada uno y qué miedo tuyo están usando? Adentro: ¿es la primera vez que te pasa algo así, o es una escena que se repite? Movimiento: hablá menos, observá más, y construí en silencio una alternativa. Ancla: separá lo que depende de vos de lo que no. ¿Qué es lo que más miedo te da perder en esta situación?']];
+
+let sample=null,busy=false;
+const mode=()=>$('#mode').textContent=sample?'El Consejero responde con Claude. No reemplaza a un profesional de la salud mental.':PWA?'Modo guiado: respuestas por temas (jefe, familia, amigos, pareja, miedo, plata…). La sesión con IA funciona al abrirla en claude.ai.':'Modo sin conexión: respuestas fijas. Abrí la página en claude.ai para hablar de verdad con El Consejero.';
+mode();
+try{window.claude?.use?.('sample').then(s=>{sample=s;mode()}).catch(()=>{})}catch(e){}
+
+async function send(text){text=text.trim();if(!text||busy)return;busy=true;$('#txt').value='';
+  bubble('me',text);hist.push({role:'user',content:text});save();
+  const out=bubble('c wait','El Consejero piensa…');
+  try{
+    if(!sample)throw {code:'off'};
+    const msgs=[{role:'user',content:SYSTEM+'\n\nArquetipo de la persona según el test: '+(store.get('co-arch')||'desconocido')+'.\n\nEmpezá la sesión.'},{role:'assistant',content:OPEN},...hist.slice(-16)];
+    const r=await sample(msgs,{cache:false,onText:({text})=>{out.classList.remove('wait');out.textContent=text.replace(/\*\*/g,'')}});
+    const t=(r.text||'').replace(/\*\*/g,'');out.classList.remove('wait');out.textContent=t;hist.push({role:'assistant',content:t});
+  }catch(e){
+    if(e&&e.code==='not_granted'){sample=null;mode()}
+    const t=e&&e.code==='rate_limited'?'Demasiadas preguntas seguidas. Esperá un momento: la paciencia también es poder.':OFF.find(o=>o[0].test(text))[1];
+    out.classList.remove('wait');out.textContent=t;hist.push({role:'assistant',content:t});
+  }
+  save();busy=false}
+
+$('#ask').addEventListener('submit',e=>{e.preventDefault();send($('#txt').value)});
+$('#txt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send($('#txt').value)}});
+$('#txt').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,160)+'px'});
+
+/* ---------- PWA ---------- */
+if(PWA){
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  let deferred=null;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#install').hidden=false});
+  $('#install').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;$('#install').hidden=true};
+  addEventListener('appinstalled',()=>{$('#install').hidden=true});
+}
+}
+</script>
+</body>
+</html>
