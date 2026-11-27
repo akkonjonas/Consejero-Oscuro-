@@ -1,0 +1,32 @@
+{
+ "name": "El Consejero Oscuro",
+ "short_name": "Consejero",
+ "description": "Poder, mente y libertad: Maquiavelo, Las 48 leyes del poder, Sun Tzu, Nietzsche, Freud, Lacan y los estoicos.",
+ "lang": "es",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#0d0b0e",
+ "theme_color": "#0d0b0e",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
